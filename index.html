@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#131313">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="First Steps">
-<meta name="description" content="Behind the Scenes of the Internet — favicons, page building blocks and a plain-language glossary of web basics. Everything runs locally in your browser.">
+<meta name="description" content="Behind the Scenes of the Internet — favicons, page building blocks and a plain-language knowledge base of web basics. Everything runs locally in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://first-steps.michels.world/">
 <meta property="og:title" content="First Steps">
-<meta property="og:description" content="Behind the Scenes of the Internet — favicons, page building blocks and a plain-language glossary of web basics. Everything runs locally in your browser.">
+<meta property="og:description" content="Behind the Scenes of the Internet — favicons, page building blocks and a plain-language knowledge base of web basics. Everything runs locally in your browser.">
 <meta property="og:image" content="https://first-steps.michels.world/og-image.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="First Steps">
-<meta name="twitter:description" content="Behind the Scenes of the Internet — favicons, page building blocks and a plain-language glossary of web basics. Everything runs locally in your browser.">
+<meta name="twitter:description" content="Behind the Scenes of the Internet — favicons, page building blocks and a plain-language knowledge base of web basics. Everything runs locally in your browser.">
 <meta name="twitter:image" content="https://first-steps.michels.world/og-image.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
@@ -54,19 +54,18 @@
   <div class="modal">
     <h2>About</h2>
     <p><strong>First Steps</strong></p>
-    <p class="muted">Version <span id="aboutVersion">0.1.0</span></p>
-    <p>A small toolbox for the first steps of getting a website online, plus a plain-language glossary of internet basics. Everything runs locally in your browser — nothing is ever uploaded.</p>
-    <p class="muted small">Currently included: a favicon generator, Web Card House (a header/main/footer builder, beta) and the glossary under Settings.</p>
+    <p class="muted">Version <span id="aboutVersion">0.2.0</span></p>
+    <p>A small toolbox for the first steps of getting a website online, plus a plain-language knowledge base of internet basics. Everything runs locally in your browser — nothing is ever uploaded.</p>
+    <p class="muted small">Currently included: a favicon generator, Web Card House (a header/main/footer builder, beta) and the Knowledge Base (internet basics in plain words).</p>
     <button class="close" data-close="">Close</button>
   </div>
 </div>
 
 <div class="modal-bg" id="modalSettings">
-  <div class="modal modal-tall">
+  <div class="modal">
     <h2>Settings</h2>
-    <p class="muted small">Glossary: internet basics in plain words.</p>
-    <input type="text" id="glossarySearch" class="glossary-search" placeholder="Search terms…" autocomplete="off">
-    <div id="glossaryList"></div>
+    <p class="muted small">There are no settings to change yet. Your theme and favicon choices are saved on this device only.</p>
+    <button type="button" class="btn-secondary" id="resetSettingsBtn">Reset saved settings</button>
     <button class="close" data-close="">Close</button>
   </div>
 </div>
@@ -84,6 +83,11 @@
       <span class="tool-icon">🧱</span>
       <span class="tool-name">Web Card House</span>
       <span class="tool-desc">Build header, main &amp; footer blocks with a live preview.</span>
+    </button>
+    <button type="button" class="tool-card" id="openKnowledge">
+      <span class="tool-icon">📚</span>
+      <span class="tool-name">Knowledge Base</span>
+      <span class="tool-desc">Internet basics in plain words: DNS, HTTPS, HTML &amp; more.</span>
     </button>
   </div>
 </section>
@@ -113,8 +117,29 @@
       <span class="tool-name">Web Card House</span>
       <span class="tool-desc">Doesn't take files (yet).</span>
     </div>
+    <div class="tool-card disabled">
+      <span class="badge">No files</span>
+      <span class="tool-icon">📚</span>
+      <span class="tool-name">Knowledge Base</span>
+      <span class="tool-desc">Doesn't take files.</span>
+    </div>
   </div>
   <p class="muted small" id="shareHint"></p>
+</section>
+
+<!-- Knowledge Base: list -->
+<section id="knowledgeView" hidden>
+  <button type="button" class="back" id="backBtnKnowledge">← Back</button>
+  <h2 class="view-title">Knowledge Base</h2>
+  <p class="muted small">Tap a term for the longer explanation.</p>
+  <input type="text" id="kbSearch" class="kb-search" placeholder="Search terms…" autocomplete="off">
+  <div id="kbList"></div>
+</section>
+
+<!-- Knowledge Base: detail -->
+<section id="knowledgeDetailView" hidden>
+  <button type="button" class="back" id="backBtnKbDetail">← Knowledge Base</button>
+  <div class="card" id="kbDetail"></div>
 </section>
 
 <!-- Favicon tool -->
@@ -256,7 +281,7 @@
   </div>
 </section>
 
-<footer>First Steps · v0.1.0</footer>
+<footer>First Steps · v0.2.0</footer>
 
 <script src="app.js"></script>
 </body>

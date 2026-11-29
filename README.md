@@ -2,7 +2,7 @@
 
 *Behind the Scenes of the Internet*
 
-A tiny, privacy-friendly toolbox for getting a website ready to ship — starting with a favicon generator — plus a plain-language glossary of internet basics. Everything runs entirely in your browser, nothing is ever uploaded to a server.
+A tiny, privacy-friendly toolbox for getting a website ready to ship — starting with a favicon generator — plus a plain-language knowledge base of internet basics. Everything runs entirely in your browser, nothing is ever uploaded to a server.
 
 **Live at:** [first-steps.michels.world](https://first-steps.michels.world)
 
@@ -46,13 +46,13 @@ There's no download here — Web Card House is copy-paste only, since the output
 
 ### Navigation & menu
 - The logo sits next to the page title; clicking either takes you back to the home screen
-- The menu (☰, top right) holds a **Dark mode** toggle, **Settings**, and **About** (a short info modal with the app description and version)
+- The menu (⋮, top right) holds a **Dark mode** toggle, **Settings**, and **About** (a short info modal with the app description and version). Settings currently only offers a button to reset the saved theme and favicon choices
 
-### Settings: internet glossary
-A searchable glossary of internet basics in short, plain English, grouped into categories: *Addresses & names* (URL, domain, DNS, TLDs …), *Reading the address bar* (`?`, `&`, `#`, ports …), *How a page reaches you* (HTTP/HTTPS, status codes, hosting, Git …), *Building a website* (HTML, CSS, JS, DOM, PWA, service worker …), *Remembering things* (cache, cookies, localStorage) and *Staying safe* (phishing, VPN, 2FA). The search field filters by term and description.
+### Knowledge Base
+A third tool on the home screen: a searchable collection of 60 internet basics in short, plain English, grouped into categories — *Addresses & names* (URL, domain, DNS, TLDs …), *Reading the address bar* (`?`, `&`, `#`, ports …), *How a page reaches you* (HTTP/HTTPS, status codes, hosting, Git …), *Building a website* (HTML, CSS, JS, DOM, PWA, service worker …), *Remembering things* (cache, cookies, localStorage) and *Staying safe* (phishing, VPN, 2FA). The list shows a one-line explanation per term; tapping a term opens its own detail page with a longer explanation, an example and clickable "See also" links to related terms. The search field filters by term and text, and going back returns to the list at the same scroll position. All content lives in the `KNOWLEDGE` array in `app.js`.
 
 ### Share target ("Open with…")
-Once the app is installed, you can share an image file to it from the OS share sheet. The service worker receives the `POST /share-target/`, stores the file in the Cache API (`first-steps-share`) and redirects to `/?shared=1`. The app then shows a chooser — *Open this file with…* — with the file's preview and one tile per tool. Today only **Favicons** can take files (Web Card House is shown as unable to); more tools can be added to the chooser later. Choosing Favicons loads the image straight into the crop tool.
+Once the app is installed, you can share an image file to it from the OS share sheet. The service worker receives the `POST /share-target/`, stores the file in the Cache API (`first-steps-share`) and redirects to `/?shared=1`. The app then shows a chooser — *Open this file with…* — with the file's preview and one tile per tool. Today only **Favicons** can take files (Web Card House and the Knowledge Base are shown as unable to); more tools can be added to the chooser later. Choosing Favicons loads the image straight into the crop tool.
 
 ### Link preview
 Open Graph and Twitter Card meta tags are set in `index.html`'s `<head>`, so sharing the link (chat apps, social media, etc.) shows a preview card with the logo, title, subtitle, and a short description — without the version number, which only appears in the in-app About modal.
@@ -68,9 +68,9 @@ Each PNG is produced with `canvas.toDataURL('image/png')`. For `favicon.ico`, th
 
 ## Files
 
-- `index.html` — markup for the home screen, the share chooser, the favicon tool, Web Card House, and the About/Settings modals
+- `index.html` — markup for the home screen, the share chooser, the favicon tool, Web Card House, the Knowledge Base (list + detail), and the About/Settings modals
 - `style.css` — all styling
-- `app.js` — theme/menu/modals, the glossary, the share chooser, the crop tool, icon/manifest generation, the ZIP writer, and Web Card House
+- `app.js` — theme/menu/modals, the Knowledge Base, the share chooser, the crop tool, icon/manifest generation, the ZIP writer, and Web Card House
 - `service-worker.js` — stale-while-revalidate caching for offline support, plus the share-target `POST` handler
 - `og-image.png` — opaque image used for link previews (WhatsApp renders transparency as white)
 - `favicon.ico` — kept at the repo root; some browsers and crawlers still request `/favicon.ico` directly regardless of `<link>` tags, so this one stays outside the `icons/` folder

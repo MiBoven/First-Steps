@@ -545,23 +545,50 @@ footer { text-align: center; color: var(--text-secondary); font-size: 12px; marg
   background: var(--surface-2); color: var(--text); font-size: 14px; cursor: pointer;
 }
 
-/* ---------- Settings / glossary ---------- */
-.modal-tall { max-height: 85vh; }
-.glossary-search {
-  width: 100%; padding: 9px 12px; margin: 0 0 12px; border-radius: 8px;
+/* ---------- Knowledge Base ---------- */
+.view-title { font-size: 18px; margin: 4px 0 4px; }
+.kb-search {
+  width: 100%; padding: 9px 12px; margin: 8px 0 4px; border-radius: 8px;
   border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
   font-family: inherit; font-size: 14px;
 }
-.glossary-cat {
+.kb-cat {
   font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--accent); margin: 16px 0 6px;
+  color: var(--accent); margin: 18px 0 6px;
 }
-.glossary-item { padding: 8px 0; border-bottom: 1px solid var(--border); }
-.glossary-item:last-child { border-bottom: none; }
-.glossary-term { font-weight: 700; font-size: 14px; margin: 0 0 2px !important; }
-.glossary-term code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
-.glossary-desc { color: var(--text-secondary); margin: 0 !important; }
-.glossary-empty { color: var(--text-secondary); font-size: 13.5px; }
+.kb-item {
+  display: block; width: 100%; text-align: left; font-family: inherit; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; margin: 0 0 8px; cursor: pointer;
+}
+.kb-item:active { opacity: .85; }
+.kb-term { display: block; font-weight: 700; font-size: 14px; }
+.kb-desc { display: block; font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+.kb-empty { color: var(--text-secondary); font-size: 13.5px; }
+#kbDetail p { font-size: 14px; line-height: 1.6; margin: 0 0 12px; }
+.kb-detail-title { font-size: 20px; margin: 0 0 6px; }
+#kbDetail .kb-detail-short { color: var(--text-secondary); font-weight: 600; }
+.kb-example {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; margin: 0 0 14px;
+}
+.kb-example-label {
+  display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px;
+}
+.kb-example code {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all;
+}
+#kbDetail .kb-see-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin: 0 0 6px; }
+.kb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.kb-chip {
+  font-family: inherit; font-size: 12.5px; color: var(--accent); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; cursor: pointer;
+}
+.btn-secondary {
+  width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-size: 14px; cursor: pointer; margin-top: 4px;
+}
 
 /* ---------- Share chooser ---------- */
 .share-file { display: flex; align-items: center; gap: 12px; }

@@ -63,6 +63,13 @@ function wireModal(modalId, openButtonId) {
 }
 wireModal('modalAbout', 'menuAbout');
 wireModal('modalSettings', 'menuSettings');
+document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+  if (!confirm('Reset theme and saved favicon choices on this device?')) return;
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith('firststeps-')).forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+  location.reload();
+});
 
 // ======================================================================
 // View routing (home <-> favicon tool)
@@ -71,6 +78,8 @@ const homeView = document.getElementById('homeView');
 const faviconView = document.getElementById('faviconView');
 const webCardHouseView = document.getElementById('webCardHouseView');
 const shareView = document.getElementById('shareView');
+const knowledgeView = document.getElementById('knowledgeView');
+const knowledgeDetailView = document.getElementById('knowledgeDetailView');
 const brandHome = document.getElementById('brandHome');
 
 function hideAllViews() {
@@ -78,6 +87,8 @@ function hideAllViews() {
   faviconView.hidden = true;
   webCardHouseView.hidden = true;
   shareView.hidden = true;
+  knowledgeView.hidden = true;
+  knowledgeDetailView.hidden = true;
 }
 function showHome() {
   hideAllViews();
@@ -1174,55 +1185,144 @@ document.querySelectorAll('.bk-copy-btn').forEach(btn => {
 });
 
 // ======================================================================
-// Settings: glossary of internet basics
+// Knowledge Base: internet basics, short list + detail pages
 // ======================================================================
-const GLOSSARY = [
+const KNOWLEDGE = [
  {
   "cat": "Addresses & names",
   "terms": [
    {
+    "id": "url",
     "t": "URL",
-    "d": "The full address of a page or file on the internet, e.g. https://first-steps.michels.world/."
+    "d": "The full address of a page or file on the internet.",
+    "l": "A URL (Uniform Resource Locator) is the complete address that tells your browser where something lives and how to get it. It is built from several parts: the scheme (https://), the domain, an optional port, a path, and optional query and fragment parts. Every image, page and file on the web has its own URL.",
+    "e": "https://first-steps.michels.world/index.html?lang=en#top",
+    "s": [
+     "domain",
+     "scheme",
+     "path",
+     "query",
+     "fragment"
+    ]
    },
    {
+    "id": "domain",
     "t": "Domain",
-    "d": "The human-readable name of a website, like michels.world. You rent it from a registrar."
+    "d": "The readable name of a website, like michels.world.",
+    "l": "A domain is the name people type instead of a number. You do not own it forever; you rent it yearly from a registrar. One domain can host many sites through subdomains, and it only becomes useful once DNS points it at a server.",
+    "e": "michels.world",
+    "s": [
+     "subdomain",
+     "tld",
+     "dns",
+     "registrar"
+    ]
    },
    {
+    "id": "subdomain",
     "t": "Subdomain",
-    "d": "A prefix in front of a domain, like first-steps in first-steps.michels.world. One domain can have many."
+    "d": "A prefix in front of a domain, like first-steps in first-steps.michels.world.",
+    "l": "A subdomain lets one domain serve many separate sites or services. You create it yourself in the DNS settings at no extra cost, and each one can point to a different server. This is how a suite of small apps can live under one domain.",
+    "e": "first-steps.michels.world and qr.michels.world are two sites on one domain",
+    "s": [
+     "domain",
+     "dns",
+     "dns-record"
+    ]
    },
    {
+    "id": "www",
     "t": "www",
-    "d": "Short for World Wide Web. Just a common subdomain; it has no special power."
+    "d": "Short for World Wide Web. Just a common subdomain with no special power.",
+    "l": "In the early web, www marked the server that handled the website. Today it is only a habit: www.example.com and example.com can show the same site or different ones, depending on the DNS settings. Many sites redirect one to the other so there is a single official address.",
+    "e": "www.example.com",
+    "s": [
+     "subdomain",
+     "domain"
+    ]
    },
    {
+    "id": "tld",
     "t": "TLD (.com, .net, .org)",
-    "d": "The last part of a domain. .com is commercial, .net was for networks, .org for organizations – today they are used freely."
+    "d": "The last part of a domain, such as .com, .net or .org.",
+    "l": "TLD stands for top-level domain. Originally .com meant commercial, .net networks and .org organizations, but today anyone can register them. There are also newer ones like .world, .app or .dev. The TLD has no effect on how the site works, only on how the name looks and what it costs.",
+    "e": "example.org, michels.world",
+    "s": [
+     "country-tld",
+     "domain"
+    ]
    },
    {
+    "id": "country-tld",
     "t": "Country TLD (.de, .at, .ch)",
-    "d": "A TLD tied to a country, like .de for Germany."
+    "d": "A TLD tied to a country, like .de for Germany.",
+    "l": "Country-code TLDs have two letters and belong to a country or territory. Some have rules, for instance that you live in the country, others are open to everyone. Some small countries earn money by selling their TLD for other uses, like .io or .tv.",
+    "e": "spiegel.de, orf.at",
+    "s": [
+     "tld",
+     "domain"
+    ]
    },
    {
+    "id": "ip",
     "t": "IP address",
-    "d": "The numeric address of a computer on the internet, e.g. 192.0.2.1. Domains are just friendly names for these."
+    "d": "The numeric address of a computer on the internet.",
+    "l": "Every device that is online has an IP address so that data knows where to go. Classic IPv4 addresses look like 192.0.2.1; the newer IPv6 ones are longer, like 2001:db8::1, because the old ones were running out. Humans use domain names instead, and DNS translates them into these numbers.",
+    "e": "192.0.2.1",
+    "s": [
+     "dns",
+     "domain",
+     "localhost"
+    ]
    },
    {
+    "id": "dns",
     "t": "DNS",
-    "d": "The internet's phone book. It turns a domain name into the IP address of the server."
+    "d": "The internet's phone book: it turns a domain name into an IP address.",
+    "l": "When you type a domain, your device first asks a DNS server which IP address belongs to it, and only then contacts that server. The answers are cached for a while, which is why changes to DNS settings can take minutes to hours to show up everywhere. Without DNS you would have to remember numbers.",
+    "e": "first-steps.michels.world → 192.0.2.10",
+    "s": [
+     "dns-record",
+     "ip",
+     "domain",
+     "registrar"
+    ]
    },
    {
+    "id": "registrar",
     "t": "Registrar",
-    "d": "A company where you register and renew a domain name."
+    "d": "A company where you register and renew a domain name.",
+    "l": "A registrar sells you the right to use a domain for a period, usually per year, and lets you manage its DNS records. The registrar and the hosting company can be different companies; you then point the domain to the host through DNS.",
+    "e": "Namecheap, Cloudflare Registrar",
+    "s": [
+     "domain",
+     "dns",
+     "hosting"
+    ]
    },
    {
+    "id": "dns-record",
     "t": "DNS record (A, CNAME)",
-    "d": "An entry in the DNS phone book. A points a name to an IP address, CNAME points it to another name."
+    "d": "An entry in the DNS phone book.",
+    "l": "DNS records are single lines in your domain's DNS settings. An A record points a name to an IP address, a CNAME record points a name to another name, and an MX record says where emails go. When you connect a subdomain to a hosting service, you normally add one CNAME record.",
+    "e": "first-steps  CNAME  my-site.netlify.app",
+    "s": [
+     "dns",
+     "subdomain",
+     "hosting"
+    ]
    },
    {
+    "id": "localhost",
     "t": "localhost",
-    "d": "Your own computer. A site on localhost is only visible to you."
+    "d": "Your own computer. A site on localhost is only visible to you.",
+    "l": "localhost (IP 127.0.0.1) always means the device you are using. Developers run a test version of their site there before publishing it. Nobody else can open that address, because for them it points to their own computer.",
+    "e": "http://localhost:8080",
+    "s": [
+     "ip",
+     "port",
+     "deploy"
+    ]
    }
   ]
  },
@@ -1230,28 +1330,72 @@ const GLOSSARY = [
   "cat": "Reading the address bar",
   "terms": [
    {
-    "t": "https://",
-    "d": "The scheme: it says how to talk to the server. https means the connection is encrypted."
+    "id": "scheme",
+    "t": "https:// (scheme)",
+    "d": "The start of a URL: it says how to talk to the server.",
+    "l": "The scheme is the part before the colon. https means the connection is encrypted, http is the old unencrypted version, and others exist for files (file://) or email links (mailto:). Browsers warn you about plain http on pages where you enter data.",
+    "e": "https://",
+    "s": [
+     "https",
+     "url"
+    ]
    },
    {
+    "id": "path",
     "t": "/ (path)",
-    "d": "Says which page or file you want on the site, like /about or /images/logo.png."
+    "d": "Says which page or file you want on the site.",
+    "l": "After the domain, each slash goes one folder deeper. The path tells the server which page or file you want, such as /about or /images/logo.png. A lone slash means the home page of the site.",
+    "e": "/images/logo.png",
+    "s": [
+     "url",
+     "query"
+    ]
    },
    {
+    "id": "query",
     "t": "? (query)",
-    "d": "Starts extra settings sent to a page, e.g. ?search=cats. Several are joined with &."
+    "d": "Starts extra settings sent to a page.",
+    "l": "Everything after a question mark is the query string: pairs like name=value that tell the page how to behave, for instance a search word or a language. Several pairs are joined with &. The server or the page's script can read them, and they are visible and shareable in the address.",
+    "e": "/search?q=cats&lang=en",
+    "s": [
+     "ampersand",
+     "path",
+     "url"
+    ]
    },
    {
+    "id": "ampersand",
     "t": "& (ampersand)",
-    "d": "Separates several query settings, e.g. ?a=1&b=2."
+    "d": "Separates several query settings.",
+    "l": "The ampersand joins multiple name=value pairs in the query. It has nothing to do with the word 'and' in the page itself, only with how the address is structured. In HTML code you will also see &amp;, which is how the symbol is written safely.",
+    "e": "?a=1&b=2&c=3",
+    "s": [
+     "query"
+    ]
    },
    {
+    "id": "fragment",
     "t": "# (fragment)",
-    "d": "Jumps to a spot on the page (like a heading). It is never sent to the server."
+    "d": "Jumps to a spot on the page. It is never sent to the server.",
+    "l": "A hash followed by a name makes the browser scroll to the element with that id, like a bookmark inside the page. Because it is handled only in the browser, the server never sees it. Small web apps also use it to remember which view is open.",
+    "e": "/guide.html#installation",
+    "s": [
+     "url",
+     "path",
+     "html"
+    ]
    },
    {
-    "t": ": (port)",
-    "d": "A door number on the server, like :8080. Usually hidden because 80 and 443 are the default."
+    "id": "port",
+    "t": "Port (:8080)",
+    "d": "A door number on the server.",
+    "l": "One server can run many services, and the port tells which one you want. Websites use 80 for http and 443 for https; the browser adds them silently, so you rarely see them. Test servers often use numbers like 3000 or 8080.",
+    "e": "http://localhost:8080",
+    "s": [
+     "localhost",
+     "http",
+     "https"
+    ]
    }
   ]
  },
@@ -1259,64 +1403,200 @@ const GLOSSARY = [
   "cat": "How a page reaches you",
   "terms": [
    {
+    "id": "browser",
     "t": "Browser / client",
-    "d": "The program on your device (Chrome, Safari, Firefox) that asks for pages and shows them."
+    "d": "The program on your device that asks for pages and shows them.",
+    "l": "A browser such as Chrome, Safari or Firefox sends requests, receives the files and turns HTML, CSS and JavaScript into what you see. In the client-server model the browser is the client: it asks, the server answers. Everything that runs inside the browser is called client-side.",
+    "e": "Chrome, Safari, Firefox, Edge",
+    "s": [
+     "server",
+     "request",
+     "javascript"
+    ]
    },
    {
+    "id": "server",
     "t": "Server",
-    "d": "A computer that is always on and answers requests with pages and files."
+    "d": "A computer that is always on and answers requests.",
+    "l": "A server is a computer, often in a data center, that stores files or runs programs and responds when a browser asks. It can be a big machine or a small slice of one. It has an IP address, and DNS leads you to it.",
+    "e": "The machine that hands out this app's files",
+    "s": [
+     "browser",
+     "hosting",
+     "ip"
+    ]
    },
    {
+    "id": "http",
     "t": "HTTP / HTTPS",
-    "d": "The language browsers and servers use to talk. HTTPS is the secure, encrypted version."
+    "d": "The language browsers and servers use to talk.",
+    "l": "HTTP defines how a request is written and how the answer comes back. HTTPS is the same conversation, but encrypted, so that others on the network cannot read or change it. Today almost every site uses HTTPS, and browsers mark the rest as not secure.",
+    "e": "https://michels.world",
+    "s": [
+     "https",
+     "request",
+     "tls",
+     "encryption"
+    ]
    },
    {
+    "id": "https",
+    "t": "HTTPS (the padlock)",
+    "d": "HTTP with encryption, shown as a padlock in the address bar.",
+    "l": "HTTPS protects the connection between your browser and the server. Nobody in between, like a public Wi-Fi owner, can read your passwords or alter the page. It does not prove that a site is trustworthy, only that you are really talking to the site named in the address.",
+    "e": "Padlock icon next to the address",
+    "s": [
+     "http",
+     "tls",
+     "encryption",
+     "phishing"
+    ]
+   },
+   {
+    "id": "request",
     "t": "Request & response",
-    "d": "The browser sends a request (\"give me this page\"), the server sends back a response."
+    "d": "The browser asks, the server answers.",
+    "l": "Every page load is a conversation: the browser sends a request for a URL, the server sends back a response with a status code and the content. One page usually needs many of these, for the HTML, the CSS, the scripts and each image.",
+    "e": "GET /index.html → 200 OK",
+    "s": [
+     "http",
+     "status",
+     "browser",
+     "server"
+    ]
    },
    {
+    "id": "status",
     "t": "Status code",
-    "d": "A number in the response. 200 = OK, 301 = moved, 404 = not found, 500 = server error."
+    "d": "A number in the response that says how it went.",
+    "l": "Status codes are grouped by their first digit: 2xx means success, 3xx redirects somewhere else, 4xx means your request was wrong, and 5xx means the server had a problem. You mostly meet 404 (page not found), but 200 (OK) happens behind every working page.",
+    "e": "200 OK, 301 Moved, 404 Not Found, 500 Server Error",
+    "s": [
+     "request",
+     "http"
+    ]
    },
    {
+    "id": "tls",
     "t": "SSL / TLS certificate",
-    "d": "A digital ID that proves a site is who it claims to be and enables HTTPS. Shown as the padlock."
+    "d": "A digital ID that proves a site is who it claims to be.",
+    "l": "A certificate is issued for a domain by a trusted authority. It lets the browser check the server's identity and set up the encryption for HTTPS. TLS is the modern name; SSL is the older one that people still say. Certificates expire and must be renewed, which hosting services often do automatically.",
+    "e": "Issued for first-steps.michels.world",
+    "s": [
+     "https",
+     "encryption",
+     "domain"
+    ]
    },
    {
+    "id": "hosting",
     "t": "Hosting",
-    "d": "Renting space on a server so your website is online around the clock."
+    "d": "Renting space on a server so your site is online all the time.",
+    "l": "A host stores your site's files on a server that is always reachable. For simple static sites there are free or cheap services that publish straight from a Git repository. You then connect your own domain via DNS.",
+    "e": "Netlify, GitHub Pages",
+    "s": [
+     "server",
+     "deploy",
+     "static",
+     "dns-record"
+    ]
    },
    {
+    "id": "cdn",
     "t": "CDN",
-    "d": "A network of servers around the world that deliver your files from a place close to the visitor."
+    "d": "Servers around the world that deliver files close to the visitor.",
+    "l": "A content delivery network keeps copies of your files in many locations. A visitor in Berlin gets them from a nearby server instead of one across the ocean, which is faster and takes load off the origin server. Many hosting services include one.",
+    "e": "Netlify's global network",
+    "s": [
+     "hosting",
+     "cache",
+     "server"
+    ]
    },
    {
+    "id": "frontend",
     "t": "Frontend",
-    "d": "The part of a website you see and click in the browser."
+    "d": "The part of a website you see and click in the browser.",
+    "l": "The frontend is everything that runs in the browser: the layout, the colors, buttons and the code that reacts to your clicks. It is built with HTML, CSS and JavaScript. Apps that need nothing else, like this one, are pure frontend.",
+    "e": "This app: all of it is frontend",
+    "s": [
+     "backend",
+     "html",
+     "css",
+     "javascript"
+    ]
    },
    {
+    "id": "backend",
     "t": "Backend",
-    "d": "The part running on the server: logic, accounts, databases."
+    "d": "The part that runs on the server.",
+    "l": "The backend handles what must not happen in the visitor's browser: user accounts, payments, databases, sending emails. The frontend talks to it through an API. Sites without a backend are called static.",
+    "e": "Login, shop checkout",
+    "s": [
+     "frontend",
+     "database",
+     "api",
+     "static"
+    ]
    },
    {
+    "id": "database",
     "t": "Database",
-    "d": "Organized storage for data, like user accounts or posts."
+    "d": "Organized storage for data, like accounts or posts.",
+    "l": "A database stores information in a structured way so it can be searched, sorted and updated quickly. Dynamic sites ask the database for content each time a page is built. Small apps can instead keep data on the user's own device.",
+    "e": "A list of user accounts",
+    "s": [
+     "backend",
+     "static",
+     "localstorage"
+    ]
    },
    {
+    "id": "static",
     "t": "Static vs. dynamic site",
-    "d": "Static: the same files for everyone. Dynamic: pages are built on the server for each visitor."
+    "d": "Same files for everyone, or pages built per visitor.",
+    "l": "A static site is a bundle of ready-made files that the server just hands out. It is fast, cheap and secure. A dynamic site builds the page on the server for each visitor, for example with their name or shopping cart, and needs a backend and usually a database.",
+    "e": "Static: this app. Dynamic: an online shop",
+    "s": [
+     "backend",
+     "hosting",
+     "database"
+    ]
    },
    {
+    "id": "deploy",
     "t": "Deploy",
-    "d": "Publishing a new version of your site so that visitors can see it."
+    "d": "Publishing a new version so visitors can see it.",
+    "l": "Deploying means moving your finished files to the server. With modern hosts this can be automatic: you push changes to a Git repository and the host publishes them within a minute. Until then, changes exist only on your computer.",
+    "e": "Push to GitHub → Netlify publishes",
+    "s": [
+     "git",
+     "github",
+     "hosting"
+    ]
    },
    {
+    "id": "git",
     "t": "Git",
-    "d": "A tool that saves every version of your code, so you can go back and work in teams."
+    "d": "A tool that saves every version of your code.",
+    "l": "Git records each change as a commit with a short message, so you can see the history, undo mistakes and work with others without overwriting each other's work. It runs on your computer and does not need the internet.",
+    "e": "git commit -m \"Add glossary\"",
+    "s": [
+     "github",
+     "deploy"
+    ]
    },
    {
+    "id": "github",
     "t": "GitHub / repository",
-    "d": "GitHub is a website for storing Git projects. A repository (repo) is one project folder with its history."
+    "d": "A website for storing Git projects; a repository is one project folder with its history.",
+    "l": "GitHub hosts repositories (repos) online, so your code is backed up and can be shared. Many hosting services connect to a repo and publish it automatically when it changes. A repo can be public for everyone or private.",
+    "e": "github.com/yourname/first-steps",
+    "s": [
+     "git",
+     "deploy",
+     "hosting"
+    ]
    }
   ]
  },
@@ -1324,80 +1604,226 @@ const GLOSSARY = [
   "cat": "Building a website",
   "terms": [
    {
+    "id": "html",
     "t": "HTML",
-    "d": "The structure of a page: headings, paragraphs, images, links."
+    "d": "The structure of a page.",
+    "l": "HTML (HyperText Markup Language) describes what is on a page: headings, paragraphs, lists, images, links, buttons. It uses tags in angle brackets to mark each part. Without CSS it looks plain, without JavaScript it does not react, but HTML alone is already a working page.",
+    "e": "<h1>Hello</h1><p>Welcome!</p>",
+    "s": [
+     "css",
+     "javascript",
+     "element",
+     "dom"
+    ]
    },
    {
+    "id": "css",
     "t": "CSS",
-    "d": "The look of a page: colors, fonts, spacing, layout."
+    "d": "The look of a page.",
+    "l": "CSS (Cascading Style Sheets) sets colors, fonts, spacing and layout, and decides how the page changes on small screens. Rules select elements and give them properties. 'Cascading' means that several rules can apply and the more specific or later one wins.",
+    "e": "h1 { color: #4f8cff; }",
+    "s": [
+     "html",
+     "javascript",
+     "responsive"
+    ]
    },
    {
+    "id": "javascript",
     "t": "JavaScript (JS)",
-    "d": "The behavior of a page: buttons, animations, anything that reacts to you. Runs in your browser."
+    "d": "The behavior of a page.",
+    "l": "JavaScript is the programming language of the browser. It reacts to clicks, changes the page, stores settings and talks to servers. It has nothing to do with Java despite the name. Code that runs in your browser works even offline, once loaded.",
+    "e": "button.addEventListener('click', …)",
+    "s": [
+     "html",
+     "css",
+     "dom",
+     "vanilla"
+    ]
    },
    {
+    "id": "element",
     "t": "Tag, element, attribute",
-    "d": "A tag like <p> marks content. Tag plus content is an element. Attributes add details, e.g. href in a link."
+    "d": "How HTML is written.",
+    "l": "A tag like <p> or </p> marks the start and end of something. The tags plus their content form an element. Attributes sit in the opening tag and add details, such as href for the target of a link or alt for an image description.",
+    "e": "<a href=\"/about\">About</a>",
+    "s": [
+     "html",
+     "dom"
+    ]
    },
    {
+    "id": "dom",
     "t": "DOM",
-    "d": "The live tree of all elements on a page that JavaScript can read and change."
+    "d": "The live tree of all elements on a page.",
+    "l": "When the browser reads HTML it builds the Document Object Model: a tree of every element. JavaScript can read and change this tree, and the page updates instantly. Changing the DOM does not change the file on the server.",
+    "e": "document.getElementById('menu')",
+    "s": [
+     "html",
+     "javascript",
+     "element"
+    ]
    },
    {
+    "id": "json",
     "t": "JSON",
-    "d": "A simple text format for data, easy for people and programs to read."
+    "d": "A simple text format for data.",
+    "l": "JSON writes data as named values in curly braces and lists in square brackets. It is easy for people to read and for programs to process, so it is used for settings, manifests and for exchanging data with APIs.",
+    "e": "{ \"name\": \"First Steps\", \"version\": \"0.2.0\" }",
+    "s": [
+     "api",
+     "manifest"
+    ]
    },
    {
+    "id": "api",
     "t": "API",
-    "d": "A defined way for programs to talk to each other and exchange data."
+    "d": "A defined way for programs to talk to each other.",
+    "l": "An API (Application Programming Interface) is a menu of requests that one program offers to another, with fixed names and answers. A weather service, for example, may let your app ask for the forecast of a city and get the data back as JSON. Browsers also have built-in APIs, such as the one for storing settings.",
+    "e": "GET /weather?city=Berlin",
+    "s": [
+     "json",
+     "backend",
+     "request"
+    ]
    },
    {
+    "id": "library",
     "t": "Framework / library",
-    "d": "Ready-made code to build faster. A framework sets the structure, a library offers single tools."
+    "d": "Ready-made code to build faster.",
+    "l": "A library offers single tools you can pick from, a framework sets the structure of the whole project. They save time but add size, updates and things to learn. For small apps they are often not needed.",
+    "e": "React, Vue (frameworks); jQuery (library)",
+    "s": [
+     "vanilla",
+     "javascript"
+    ]
    },
    {
+    "id": "vanilla",
     "t": "Vanilla JS",
-    "d": "Plain JavaScript without any framework or library."
+    "d": "Plain JavaScript without any framework or library.",
+    "l": "Vanilla means using only what the browser already offers. Pages stay small, load fast, and keep working for years without update chores. All the apps in this suite are made this way.",
+    "e": "The apps on this site",
+    "s": [
+     "library",
+     "javascript"
+    ]
    },
    {
+    "id": "responsive",
     "t": "Responsive design",
-    "d": "A layout that adapts to phones, tablets and big screens."
+    "d": "A layout that adapts to any screen size.",
+    "l": "A responsive page rearranges itself for phones, tablets and wide monitors, using flexible widths and CSS rules that apply only at certain screen sizes. Without it, you would have to pinch and scroll sideways on a phone.",
+    "e": "Two columns on desktop, one on phone",
+    "s": [
+     "css",
+     "html"
+    ]
    },
    {
+    "id": "meta",
     "t": "Meta tags",
-    "d": "Hidden info in a page's head, like title and description, used by search engines and link previews."
+    "d": "Hidden info in a page's head.",
+    "l": "Meta tags are lines in the page's head that visitors never see but browsers and other programs read: the title, the description, the character set, the screen scaling for phones and the theme color. Search engines and link previews rely on them.",
+    "e": "<meta name=\"description\" content=\"…\">",
+    "s": [
+     "opengraph",
+     "seo",
+     "html"
+    ]
    },
    {
+    "id": "opengraph",
     "t": "Open Graph",
-    "d": "Meta tags that decide the picture, title and text shown when you share a link in chat apps."
+    "d": "Decides how a shared link looks in chat apps.",
+    "l": "Open Graph meta tags give a page a title, a description and a preview image. Messengers and social networks read them to build the preview card when you paste a link. If they are missing, the link shows up as plain text or with a random picture.",
+    "e": "<meta property=\"og:image\" content=\"og-image.png\">",
+    "s": [
+     "meta",
+     "seo"
+    ]
    },
    {
+    "id": "seo",
     "t": "SEO",
-    "d": "Search engine optimization: making a site easier to find on Google & co."
+    "d": "Making a site easier to find in search engines.",
+    "l": "Search engine optimization means writing clear titles and descriptions, using proper headings, making pages fast and mobile friendly, and getting other sites to link to yours. There are no tricks that replace good, useful content.",
+    "e": "A clear <title> and meta description",
+    "s": [
+     "meta",
+     "responsive"
+    ]
    },
    {
+    "id": "favicon",
     "t": "Favicon",
-    "d": "The tiny icon in the browser tab. Often delivered as .ico and PNG in several sizes."
+    "d": "The tiny icon in the browser tab.",
+    "l": "A favicon makes your site recognizable in tabs, bookmarks and history. Browsers ask for /favicon.ico by default, while phones use larger PNGs like the apple-touch-icon for the home screen. A complete set contains several sizes of the same picture, which is exactly what the Favicons tool creates.",
+    "e": "favicon.ico, favicon-32x32.png",
+    "s": [
+     "image-formats",
+     "manifest",
+     "pwa"
+    ]
    },
    {
+    "id": "image-formats",
     "t": "PNG, JPG, WebP, SVG",
-    "d": "Image formats. PNG: sharp, supports transparency. JPG: small photos. WebP: modern and small. SVG: scalable vector graphics."
+    "d": "Common image formats and what each is good for.",
+    "l": "PNG is sharp and supports transparency, ideal for logos and icons. JPG compresses photos to small files but loses some quality. WebP is a modern format that is smaller than both. SVG is made of shapes rather than pixels, so it stays crisp at any size.",
+    "e": "logo.png, photo.jpg, banner.webp, logo.svg",
+    "s": [
+     "favicon"
+    ]
    },
    {
+    "id": "manifest",
     "t": "Web manifest",
-    "d": "A small JSON file telling phones the name, icons and colors of a site when installed as an app."
+    "d": "A small JSON file with name, icons and colors for installing a site.",
+    "l": "The site.webmanifest file tells the phone or desktop what to call the app, which icon to show and how it should open once installed. With a share target entry, the installed app can also appear in the system's share menu.",
+    "e": "{ \"name\": \"My App\", \"display\": \"standalone\" }",
+    "s": [
+     "pwa",
+     "json",
+     "share-target",
+     "favicon"
+    ]
    },
    {
+    "id": "pwa",
     "t": "PWA",
-    "d": "Progressive web app: a website that can be installed and even work offline."
+    "d": "A website that can be installed and work offline.",
+    "l": "A progressive web app is a normal website with a manifest and a service worker. You can add it to your home screen, it opens in its own window without browser bars, and it keeps working without a connection. Nothing needs to be downloaded from an app store.",
+    "e": "This app, once installed",
+    "s": [
+     "manifest",
+     "service-worker",
+     "cache"
+    ]
    },
    {
+    "id": "service-worker",
     "t": "Service worker",
-    "d": "A script running in the background of the browser that can cache files for offline use."
+    "d": "A background script that can cache files for offline use.",
+    "l": "A service worker sits between the page and the network. It can answer requests from a saved copy, so the app opens instantly and even offline, and it can handle things like incoming shared files. It runs separately from the page and updates in the background.",
+    "e": "service-worker.js",
+    "s": [
+     "pwa",
+     "cache",
+     "share-target"
+    ]
    },
    {
+    "id": "share-target",
     "t": "Share target",
-    "d": "Lets an installed web app appear in your phone's Share menu and receive files."
+    "d": "Lets an installed web app receive shared files.",
+    "l": "With a share target in the manifest, the installed app appears in the phone's share menu. When you pick it, the file is handed to the app's service worker, which passes it on to the page. This is how a photo from your gallery can go straight into a tool.",
+    "e": "Gallery → Share → First Steps",
+    "s": [
+     "manifest",
+     "service-worker",
+     "pwa"
+    ]
    }
   ]
  },
@@ -1405,16 +1831,38 @@ const GLOSSARY = [
   "cat": "Remembering things",
   "terms": [
    {
+    "id": "cache",
     "t": "Cache",
-    "d": "A saved copy of files so they load faster next time."
+    "d": "A saved copy of files so they load faster next time.",
+    "l": "Browsers, service workers and CDNs keep copies of files they already fetched. That saves time and data, but it can also show you an old version of a page. If a site looks outdated, a hard refresh or clearing the cache usually helps.",
+    "e": "Hard refresh: Ctrl+Shift+R",
+    "s": [
+     "service-worker",
+     "cdn"
+    ]
    },
    {
+    "id": "cookie",
     "t": "Cookie",
-    "d": "A small note a site stores in your browser, e.g. to keep you logged in."
+    "d": "A small note a site stores in your browser.",
+    "l": "Cookies keep you logged in, remember a language or a shopping cart, and are sent along with every request to that site. Some are also used to track you across sites, which is why many sites ask for your consent. Apps that run only locally often need none.",
+    "e": "session=abc123",
+    "s": [
+     "localstorage",
+     "request",
+     "privacy"
+    ]
    },
    {
+    "id": "localstorage",
     "t": "localStorage",
-    "d": "A place in your browser where a site can save settings on your device. Nothing is sent to a server."
+    "d": "A place in your browser where a site saves settings on your device.",
+    "l": "localStorage keeps small pieces of text, such as your theme or your last choices, even after you close the browser. It stays on your device and is never sent to a server. It is bound to the site's address and is removed if you clear the site data.",
+    "e": "firststeps-theme = dark",
+    "s": [
+     "cookie",
+     "cache"
+    ]
    }
   ]
  },
@@ -1422,62 +1870,167 @@ const GLOSSARY = [
   "cat": "Staying safe",
   "terms": [
    {
+    "id": "encryption",
     "t": "Encryption",
-    "d": "Scrambling data so only the intended receiver can read it."
+    "d": "Scrambling data so only the right receiver can read it.",
+    "l": "Encrypted data looks like random noise to anyone without the key. HTTPS uses it for the connection to a site; messengers and devices use it for messages and stored files. It protects the content, but not what you choose to do with it.",
+    "e": "HTTPS, end-to-end encrypted chats",
+    "s": [
+     "https",
+     "tls",
+     "vpn"
+    ]
    },
    {
+    "id": "phishing",
     "t": "Phishing",
-    "d": "Fake emails or sites that try to trick you into giving away passwords or data."
+    "d": "Fake emails or sites that trick you into giving up data.",
+    "l": "Phishing messages pretend to come from your bank, a delivery service or a colleague, and lead to a look-alike page that collects passwords. Check the real domain in the address bar, be wary of urgency, and open important sites by typing the address yourself.",
+    "e": "paypa1-login.example instead of paypal.com",
+    "s": [
+     "domain",
+     "https",
+     "twofa"
+    ]
    },
    {
+    "id": "vpn",
     "t": "VPN",
-    "d": "A private tunnel for your connection that hides your traffic from the local network."
+    "d": "A private tunnel for your connection.",
+    "l": "A virtual private network sends your traffic encrypted through another server first. The local network, such as a hotel Wi-Fi, cannot see what you do, but the VPN provider can. It does not make you anonymous and does not replace HTTPS.",
+    "e": "Company VPN, public Wi-Fi protection",
+    "s": [
+     "encryption",
+     "ip",
+     "https"
+    ]
    },
    {
+    "id": "twofa",
     "t": "2FA",
-    "d": "Two-factor authentication: a second proof besides your password, e.g. a code on your phone."
+    "d": "A second proof besides your password.",
+    "l": "Two-factor authentication asks for something you have in addition to something you know, for example a code from an app or a security key. Even if someone steals your password, they cannot log in without the second factor.",
+    "e": "Password + code from an authenticator app",
+    "s": [
+     "phishing",
+     "encryption"
+    ]
+   },
+   {
+    "id": "privacy",
+    "t": "Privacy: how this site treats you",
+    "d": "Nothing you load here is uploaded.",
+    "l": "First Steps does everything inside your browser. Images you choose are processed on your device and are never sent anywhere. The only things stored are your theme and your last favicon choices, in localStorage on your device.",
+    "e": "Your image never leaves your device",
+    "s": [
+     "localstorage",
+     "cookie"
+    ]
    }
   ]
  }
 ];
 
-const glossaryList = document.getElementById('glossaryList');
-const glossarySearch = document.getElementById('glossarySearch');
+const kbById = {};
+KNOWLEDGE.forEach(g => g.terms.forEach(x => { kbById[x.id] = x; }));
 
-function renderGlossary(filter) {
+const kbList = document.getElementById('kbList');
+const kbSearch = document.getElementById('kbSearch');
+const kbDetail = document.getElementById('kbDetail');
+let kbScroll = 0;
+
+function renderKbList(filter) {
   const q = (filter || '').trim().toLowerCase();
-  glossaryList.textContent = '';
+  kbList.textContent = '';
   let count = 0;
-  GLOSSARY.forEach(group => {
-    const items = group.terms.filter(x => !q || x.t.toLowerCase().includes(q) || x.d.toLowerCase().includes(q));
+  KNOWLEDGE.forEach(group => {
+    const items = group.terms.filter(x => !q || x.t.toLowerCase().includes(q) || x.d.toLowerCase().includes(q) || x.l.toLowerCase().includes(q));
     if (!items.length) return;
     const h = document.createElement('div');
-    h.className = 'glossary-cat';
+    h.className = 'kb-cat';
     h.textContent = group.cat;
-    glossaryList.appendChild(h);
+    kbList.appendChild(h);
     items.forEach(x => {
-      const row = document.createElement('div');
-      row.className = 'glossary-item';
-      const t = document.createElement('p');
-      t.className = 'glossary-term';
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'kb-item';
+      const t = document.createElement('span');
+      t.className = 'kb-term';
       t.textContent = x.t;
-      const d = document.createElement('p');
-      d.className = 'glossary-desc';
+      const d = document.createElement('span');
+      d.className = 'kb-desc';
       d.textContent = x.d;
       row.append(t, d);
-      glossaryList.appendChild(row);
+      row.addEventListener('click', () => showKbDetail(x.id));
+      kbList.appendChild(row);
       count++;
     });
   });
   if (!count) {
     const e = document.createElement('p');
-    e.className = 'glossary-empty';
+    e.className = 'kb-empty';
     e.textContent = 'No matching terms.';
-    glossaryList.appendChild(e);
+    kbList.appendChild(e);
   }
 }
-glossarySearch.addEventListener('input', () => renderGlossary(glossarySearch.value));
-renderGlossary('');
+kbSearch.addEventListener('input', () => renderKbList(kbSearch.value));
+renderKbList('');
+
+function showKbDetail(id) {
+  const x = kbById[id];
+  if (!x) return;
+  if (!knowledgeView.hidden) kbScroll = window.scrollY;
+  kbDetail.textContent = '';
+  const h = document.createElement('h2');
+  h.className = 'kb-detail-title';
+  h.textContent = x.t;
+  const short = document.createElement('p');
+  short.className = 'kb-detail-short';
+  short.textContent = x.d;
+  const long = document.createElement('p');
+  long.textContent = x.l;
+  kbDetail.append(h, short, long);
+  if (x.e) {
+    const ex = document.createElement('div');
+    ex.className = 'kb-example';
+    const lab = document.createElement('span');
+    lab.className = 'kb-example-label';
+    lab.textContent = 'Example';
+    const code = document.createElement('code');
+    code.textContent = x.e;
+    ex.append(lab, code);
+    kbDetail.appendChild(ex);
+  }
+  if (x.s && x.s.length) {
+    const lab = document.createElement('p');
+    lab.className = 'kb-see-label';
+    lab.textContent = 'See also';
+    const chips = document.createElement('div');
+    chips.className = 'kb-chips';
+    x.s.forEach(sid => {
+      const o = kbById[sid];
+      if (!o) return;
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'kb-chip';
+      c.textContent = o.t;
+      c.addEventListener('click', () => showKbDetail(sid));
+      chips.appendChild(c);
+    });
+    kbDetail.append(lab, chips);
+  }
+  hideAllViews();
+  knowledgeDetailView.hidden = false;
+  window.scrollTo(0, 0);
+}
+function showKnowledge() {
+  hideAllViews();
+  knowledgeView.hidden = false;
+  window.scrollTo(0, kbScroll);
+}
+document.getElementById('openKnowledge').addEventListener('click', () => { kbScroll = 0; showKnowledge(); });
+document.getElementById('backBtnKnowledge').addEventListener('click', showHome);
+document.getElementById('backBtnKbDetail').addEventListener('click', showKnowledge);
 
 // ======================================================================
 // Share target: chooser shown when a file was shared to the installed app
