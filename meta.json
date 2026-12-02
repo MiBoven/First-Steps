@@ -1,0 +1,9 @@
+{
+  "name": "First Steps",
+  "subdomain": "first-steps.michels.world",
+  "tagline": "Behind the Scenes of the Internet",
+  "description": "Erstellt Favicons, baut eine Web Card House und sammelt dein Wissen in einer Knowledge Base – kleine Tools rund ums Web.",
+  "icon": "/logo.png",
+  "version": "0.2.0",
+  "tags": ["favicon", "knowledge-base", "tools"]
+}
